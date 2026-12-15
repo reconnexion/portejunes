@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Spin } from 'antd';
-import { AntdBackgroundChecks } from '@activitypods/refine-providers/antd-background-checks';
+import { useGetIdentity } from '@refinedev/core';
+import { BackgroundChecks } from '@activitypods/refine-antd';
 
 import AppBar from './AppBar';
 import WalletBar from './WalletBar';
@@ -8,15 +9,14 @@ import NavMenu from './NavMenu';
 import WalletSidebar from './WalletSidebar';
 import SupportLink from './SupportLink';
 import { PAGE_MAX_WIDTH } from './constants';
-import useOwnActor from '../../hooks/useOwnActor';
 import useWallet from '../../hooks/useWallet';
-import { authProvider } from '../../providers';
 import { WalletSetupPage } from '../../pages/WalletSetupPage';
+import type { Identity } from '../../types';
 
 /** Chrome around every authenticated page, wrapped -- like L'Entraide's `AppShell` -- in
- *  `AntdBackgroundChecks`, which refuses to render the app while the backend is offline, sends
+ *  `BackgroundChecks`, which refuses to render the app while the backend is offline, sends
  *  the user back through the consent screen when the app's access needs changed, and checks the
- *  backend is listening to the user's inbox (the only box it reacts to: `pay-activity.service.js`
+ *  backend is listening to the user's inbox (the only box it reacts to: `pay-activity.service.ts`
  *  handles `Offer` activities landing there via `onReceive`).
  *
  *  Layout-wise: a sticky app bar on top, and below it a left column
@@ -39,13 +39,13 @@ import { WalletSetupPage } from '../../pages/WalletSetupPage';
  *  (see NavMenu) and the wallet card gives way to a thin strip under the app bar (see WalletBar). */
 const PageLayout = ({ children }: { children: ReactNode }) => {
   const { hasWallet } = useWallet();
-  const { data: ownActor } = useOwnActor();
+  const { data: identity } = useGetIdentity<Identity>();
 
-  // `listeningTo` is empty until the actor document is loaded; the checks re-run once it is.
-  const listeningTo = [ownActor?.inbox].filter((uri): uri is string => !!uri);
+  // `listeningTo` is empty until the identity is loaded; the checks re-run once it is.
+  const listeningTo = [identity?.webIdData?.inbox].filter((uri): uri is string => !!uri);
 
   return (
-    <AntdBackgroundChecks authProvider={authProvider} listeningTo={listeningTo}>
+    <BackgroundChecks listeningTo={listeningTo}>
       <div style={{ position: 'sticky', top: 0, zIndex: 100 }}>
         <AppBar />
         {/* Mobile only (see index.css): the wallet strip under the header, so the balance stays
@@ -70,7 +70,7 @@ const PageLayout = ({ children }: { children: ReactNode }) => {
           <div className="pj-content-column">{children}</div>
         </div>
       )}
-    </AntdBackgroundChecks>
+    </BackgroundChecks>
   );
 };
 

@@ -1,14 +1,13 @@
 import { Refine, Authenticated } from '@refinedev/core';
 import { useNotificationProvider, ErrorComponent } from '@refinedev/antd';
 import routerProvider, { CatchAllNavigate, UnsavedChangesNotifier, DocumentTitleHandler } from '@refinedev/react-router';
-import { AntdAuthPage } from '@activitypods/refine-providers/antd-auth-page';
+import { LoginPage } from '@activitypods/refine-antd';
 import { BrowserRouter, Routes, Route, Outlet } from 'react-router';
 import { SendOutlined, QrcodeOutlined, HistoryOutlined, ContactsOutlined } from '@ant-design/icons';
 import { App as AntdApp, ConfigProvider } from 'antd';
 import enUS from 'antd/locale/en_US';
 import frFR from 'antd/locale/fr_FR';
 
-import '@ant-design/v5-patch-for-react-19';
 import '@refinedev/antd/dist/reset.css';
 import './index.css';
 
@@ -81,13 +80,13 @@ const App: React.FC = () => (
             </Route>
 
             {/*
-              Not wrapped in <Authenticated>. AntdAuthPage handles every stage (provider picker,
+              Not wrapped in <Authenticated>. LoginPage handles every stage (provider picker,
               OAuth callback, app registration) based on URL search params, so this single route
-              doubles as the `redirectUri` authProvider() defaults to.
+              doubles as the OIDC redirectUri (see the client ID generated from app-manifest.json).
             */}
             <Route
               path="/login"
-              element={<AntdAuthPage authProvider={authProvider} defaultPodProvider={DEFAULT_POD_PROVIDER} />}
+              element={<LoginPage defaultPodProvider={DEFAULT_POD_PROVIDER} />}
             />
 
             <Route

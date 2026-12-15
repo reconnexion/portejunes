@@ -1,4 +1,4 @@
-import { useGetIdentity } from '@refinedev/core';
+import { useGetIdentity, useLogout } from '@refinedev/core';
 import { Avatar, Button, Dropdown, Space } from 'antd';
 import {
   AppstoreOutlined,
@@ -14,7 +14,6 @@ import { Link } from 'react-router';
 import useNodeinfo from '../../hooks/useNodeinfo';
 import urlJoin from '../../utils/urlJoin';
 import { DONATION_URL } from '../../config/env';
-import { authProvider } from '../../providers';
 import type { Identity } from '../../types';
 
 /** Same account menu (Réseau/Applications/Données/Paramètres + déconnexion) as Welcome to my
@@ -22,6 +21,7 @@ import type { Identity } from '../../types';
  *  nodeinfo protocol against the WebID's own host, not anything specific to this app. */
 const UserMenu = () => {
   const { data: identity, isLoading } = useGetIdentity<Identity>();
+  const { mutate: logout } = useLogout();
   const { data: nodeinfo } = useNodeinfo(identity?.id ? new URL(identity.id).host : undefined);
 
   if (isLoading) return null;
@@ -35,15 +35,6 @@ const UserMenu = () => {
   }
 
   const frontendUrl = nodeinfo?.metadata?.frontend_url;
-
-  // Bypass useLogout()'s mutation: the package's authProvider.logout() hardcodes a redirect to
-  // this app's own /login, and there's no way to override that from the caller. Calling
-  // authProvider.logout() directly still clears the session correctly; the full-page navigation
-  // that follows discards all React/Refine state on its own, so there's nothing left to clean up.
-  const handleLogout = async () => {
-    await authProvider.logout({});
-    window.location.href = frontendUrl || '/login';
-  };
 
   return (
     <Dropdown
@@ -106,7 +97,7 @@ const UserMenu = () => {
             key: 'logout',
             label: 'Déconnexion',
             icon: <LogoutOutlined />,
-            onClick: () => handleLogout()
+            onClick: () => logout()
           }
         ]
       }}

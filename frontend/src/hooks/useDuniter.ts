@@ -3,7 +3,7 @@ import { DUNITER_RPC_ENDPOINTS, DUNITER_INDEXER_URL, DUNITER_SS58_FORMAT, DUNITE
 // Same ed25519/ss58-4450 recipe as the backend's (now-removed) server-side duniter-client.js,
 // validated against a real chain in the plan's step-1 spike. Everything runs client-side,
 // including signing (`transfer`, below) -- see useWallet.ts's `pay()` and
-// pay-activity.service.js for why the transfer moved here instead of staying server-side.
+// pay-activity.service.ts for why the transfer moved here instead of staying server-side.
 
 let apiPromise: Promise<any> | undefined;
 
@@ -101,7 +101,7 @@ const TOKEN_ERROR_MESSAGES: Record<string, string> = {
  *  dispatch error (including the recipient not meeting the existential deposit, or the sender
  *  being left below it).
  *
- *  Runs client-side, in the browser -- not on the backend. See pay-activity.service.js for why:
+ *  Runs client-side, in the browser -- not on the backend. See pay-activity.service.ts for why:
  *  a server-side transfer, triggered as a side effect of any `Offer{g1:Payment}` activity landing
  *  in the outbox, meant any app with generic outbox-post rights could move real money with no
  *  payment-specific consent gate. Signing here means the spend only ever happens through this

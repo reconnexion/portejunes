@@ -1,20 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
-import { useList } from '@refinedev/core';
+import { useGetIdentity, useList } from '@refinedev/core';
 import { Card, InputNumber, Input, Button, Space, Typography, App as AntdApp, Tag } from 'antd';
 import { SendOutlined } from '@ant-design/icons';
-import { fetchWithSession } from '@activitypods/refine-providers/utils';
+import { fetchWithSession } from '@activitypods/refine-providers';
+import { useOutbox } from '@activitypods/refine-hooks';
 
 import { authProvider } from '../providers';
 import useWallet from '../hooks/useWallet';
-import useOutbox from '../hooks/useOutbox';
-import useOwnActor from '../hooks/useOwnActor';
 import { isValidAddress } from '../hooks/useDuniter';
 import { parseG1Uri } from '../utils/g1Uri';
 import { parsePaytoUri } from '../utils/payto';
 import WalletContactPicker from '../components/WalletContactPicker';
 import QrScanButton from '../components/QrScanButton';
-import type { ProfileRecord } from '../types';
+import type { Identity, ProfileRecord } from '../types';
+import { JSON_CONTEXT } from '../config/jsonld';
 import CardTitle from '../components/CardTitle';
 
 const { Text } = Typography;
@@ -29,8 +29,8 @@ type Recipient = { kind: 'contact'; webId: string; name: string } | { kind: 'add
 export const PayerPage = () => {
   const { message } = AntdApp.useApp();
   const wallet = useWallet();
-  const outbox = useOutbox();
-  const { data: ownActor } = useOwnActor();
+  const outbox = useOutbox({ jsonContext: JSON_CONTEXT });
+  const { data: identity } = useGetIdentity<Identity>();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   // Same query WalletContactPicker itself makes (identical params, so Refine/React Query dedupe
@@ -59,7 +59,7 @@ export const PayerPage = () => {
     const trimmed = value.trim();
 
     if (/^https?:\/\//i.test(trimmed)) {
-      if (trimmed === ownActor?.id) {
+      if (trimmed === identity?.id) {
         message.error('Vous ne pouvez pas vous payer vous-même.');
         return;
       }
@@ -89,7 +89,7 @@ export const PayerPage = () => {
 
   // Deep-link handoff from another Réseau Social Universel app: `?to=<WebID|g1-address|g1://
   // URI>&amount=<Ğ1>&comment=<text>`. Since the actual spend only ever happens through this app's
-  // own "Envoyer" button (see pay-activity.service.js for why), another app can't trigger a
+  // own "Envoyer" button (see pay-activity.service.ts for why), another app can't trigger a
   // payment itself -- it can only bring the user here with the recipient/amount preselected, one
   // click away. Consumed once, reusing `resolveRecipientInput`'s own validation -- deferred until
   // `profilesResult` has loaded so a WebID resolves to the contact's actual name (see above)
@@ -130,7 +130,7 @@ export const PayerPage = () => {
       const amountCentimes = Math.round(amount * 100);
 
       // The actual Ğ1 transfer happens here, client-side, signed with this app's own wallet
-      // secret -- not as a side effect of posting the `Offer` below (see pay-activity.service.js
+      // secret -- not as a side effect of posting the `Offer` below (see pay-activity.service.ts
       // for why: that used to let any app with generic outbox-post rights move real money, with
       // no payment-specific consent). By the time `outbox.post` runs, the money has already
       // moved; the activity below is purely a receipt/notification for the recipient.
@@ -147,7 +147,7 @@ export const PayerPage = () => {
       await wallet.pay(destinationAddress, amountCentimes, comment || undefined);
 
       // A standard AS2 `Offer` wrapping a custom `g1:Payment` object, not a custom `Pay`
-      // activity type -- see pay-activity.service.js for why (a brand-new top-level activity
+      // activity type -- see pay-activity.service.ts for why (a brand-new top-level activity
       // type doesn't survive cross-Pod JSON-LD serialization; a custom *object* type does).
       // Best-effort: the transfer already succeeded above, so a failure here (e.g. the
       // recipient's inbox being briefly unreachable) shouldn't be reported as a payment failure.
@@ -196,7 +196,7 @@ export const PayerPage = () => {
               enterButton="OK"
               onSearch={value => value && resolveRecipientInput(value)}
             />
-            <WalletContactPicker onSelect={r => setRecipient({ kind: 'contact', ...r })} excludeWebId={ownActor?.id} />
+            <WalletContactPicker onSelect={r => setRecipient({ kind: 'contact', ...r })} excludeWebId={identity?.id} />
           </Space>
         ) : (
           <Space direction="vertical" style={{ width: '100%' }}>

@@ -1,15 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useList } from '@refinedev/core';
-import { fetchJson } from '@activitypods/refine-providers/utils';
+import { useGetIdentity, useList } from '@refinedev/core';
+import { fetchJson } from '@activitypods/refine-providers';
 
 import { authProvider, dataProvider } from '../providers';
-import useOwnActor from './useOwnActor';
 import { createKeypair, getBalance, getExistentialDeposit, publishCesiumName, transfer } from './useDuniter';
 import { formatPaytoUri, parsePaytoUri } from '../utils/payto';
 import { formatHandle } from '../utils/handle';
 import { DUNITER_NETWORK } from '../config/env';
-import type { WalletSecretRecord } from '../types';
+import type { Identity, WalletSecretRecord } from '../types';
 
 // Keyed by webId: several components call useWallet() at once (WalletSidebar + the current
 // page), and in dev React StrictMode double-mounts each of them -- a second `createWallet()`
@@ -26,12 +25,13 @@ const walletCreationInFlight = new Map<string, Promise<string>>();
  * the Pod is something the user should do knowingly, after being told what it is and where it's
  * stored. Generation happens here, in the browser, immediately followed by persisting to the
  * Pod, never touching localStorage; `pay()` reads the seed back from the Pod, in memory, to sign
- * each transfer -- see pay-activity.service.js for why that moved here instead of happening
+ * each transfer -- see pay-activity.service.ts for why that moved here instead of happening
  * server-side.
  */
 const useWallet = () => {
-  const { data: ownActor, refetch: refetchOwnActor } = useOwnActor();
-  const webId = ownActor?.id;
+  const { data: identity, refetch: refetchIdentity } = useGetIdentity<Identity>();
+  const ownActor = identity?.webIdData;
+  const webId = identity?.id;
 
   const { result, query } = useList<WalletSecretRecord>({
     resource: 'wallet',
@@ -70,8 +70,9 @@ const useWallet = () => {
           // shown as "yours". The Pod provider only accepts ground `INSERT DATA`/`DELETE DATA`
           // (no `DELETE … WHERE` with a variable, see @semapps/ldp's patch action), so the old
           // values have to be spelled out: re-read the actor first rather than trusting
-          // useOwnActor's 5-minute cache.
-          const { data: freshActor } = await refetchOwnActor();
+          // the cached identity.
+          const { data: freshIdentity } = await refetchIdentity();
+          const freshActor = freshIdentity?.webIdData;
           const oldValues = ([] as unknown[])
             .concat(freshActor?.['foaf:tipjar'] ?? [])
             .map(v => (typeof v === 'string' ? v : (v as { id?: string })?.id))
@@ -121,7 +122,7 @@ const useWallet = () => {
     } finally {
       setCreating(false);
     }
-  }, [webId, ownActor, refetchOwnActor, query]);
+  }, [webId, ownActor, refetchIdentity, query]);
 
   // Covers wallets created before the Cesium+ feature existed (or if a previous publish attempt
   // failed): re-checks once per mount. publishCesiumName is a no-op HTTP GET once the pod

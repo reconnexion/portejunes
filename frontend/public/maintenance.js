@@ -1,2 +1,2 @@
-// Overwritten when the frontend container starts (see docker/frontend-start.sh)
+// Overwritten when the app starts (see agent/src/index.ts)
 window.BANNER_MESSAGE = '';

@@ -1,28 +1,17 @@
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
+import { defineConfig, loadEnv } from 'vite';
+import react from '@vitejs/plugin-react';
+import { appManifest } from '@activitypods/app-manifest/vite';
 
-export default defineConfig({
-  plugins: [
-    react(),
-    {
-      // The app description in public/*.json is fetched by the Pod provider (not through
-      // Vite/HMR), so the browser and any intermediate cache have no reason to revalidate it.
-      // Disable caching for those files so edits take effect immediately on the next request.
-      name: "no-cache-app-description",
-      configureServer(server) {
-        server.middlewares.use((req, res, next) => {
-          if (req.url && /^\/(app|access-need-[\w-]+)/.test(req.url)) {
-            res.setHeader("Cache-Control", "no-store");
-          }
-          next();
-        });
-      },
-    },
-  ],
-  // Pinned: public/app.json and the other public/*.json files it references hardcode this
-  // port in their URLs. If you change it, update those files' URLs to match.
-  server: {
-    port: 4004,
-    strictPort: true,
-  },
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, '..', '');
+
+  return {
+    envDir: '..',
+    // The client ID is served by the agent, so it must use its URL
+    plugins: [react(), appManifest({ origin: env.PUBLIC_URL || 'http://localhost:4000' })],
+    server: {
+      port: Number(env.VITE_PORT || 5173),
+      strictPort: true
+    }
+  };
 });

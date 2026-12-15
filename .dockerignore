@@ -1,4 +1,7 @@
+.git
 **/node_modules
-**/.env.local
-
+**/dist
 data
+.env
+**/.env.local
+*.local.md

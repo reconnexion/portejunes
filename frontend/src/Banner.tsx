@@ -3,7 +3,7 @@ import { Alert } from 'antd';
 
 declare global {
   interface Window {
-    /** Set by /maintenance.js, written when the frontend container starts (empty: no banner) */
+    /** Set by /maintenance.js, written when the app starts (empty: no banner) */
     BANNER_MESSAGE?: string;
   }
 }
@@ -23,7 +23,7 @@ const linkify = (text: string) =>
   );
 
 /**
- * Shown on top of every page while the BANNER_MESSAGE env var of the frontend container is
+ * Shown on top of every page while the BANNER_MESSAGE env var of the app is
  * set. Fixed rather than in the flow, so that the full-height layouts are not pushed down.
  * Once closed, it stays hidden in this browser until the message changes.
  */

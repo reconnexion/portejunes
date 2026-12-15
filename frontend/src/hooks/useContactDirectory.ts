@@ -1,6 +1,6 @@
 import { useQueries } from '@tanstack/react-query';
 import { useList as useRefineList } from '@refinedev/core';
-import { fetchWithSession } from '@activitypods/refine-providers/utils';
+import { fetchWithSession } from '@activitypods/refine-providers';
 
 import { authProvider } from '../providers';
 import { parsePaytoUri } from '../utils/payto';

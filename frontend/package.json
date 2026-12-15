@@ -1,15 +1,17 @@
 {
-  "name": "portejunes-frontend",
+  "name": "frontend",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@activitypods/refine-providers": "^0.2.1",
+    "@activitypods/refine-antd": "2.4.0-next.2",
+    "@activitypods/refine-hooks": "2.4.0-next.2",
+    "@activitypods/refine-providers": "2.4.0-next.2",
     "@ant-design/icons": "^5.5.1",
     "@ant-design/v5-patch-for-react-19": "^1.0.3",
     "@polkadot/api": "^16.5.6",
@@ -31,15 +33,10 @@
     "react-router": "^7.0.2"
   },
   "devDependencies": {
-    "@types/node": "^20",
+    "@activitypods/app-manifest": "2.4.0-next.2",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^4.2.1",
-    "typescript": "^5.8.3",
     "vite": "^5.4.15"
-  },
-  "engines": {
-    "node": ">=20"
-  },
-  "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"
+  }
 }

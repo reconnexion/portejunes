@@ -1,0 +1,28 @@
+{
+  "$schema": "./node_modules/@activitypods/app-manifest/schema.json",
+  "name": "PorteJunes",
+  "description": {
+    "fr": "Envoyez et recevez des Ğ1 (monnaie libre) via ActivityPub",
+    "en": "Send and receive Ğ1 (libre currency) through ActivityPub"
+  },
+  "thumbnail": "logo192.png",
+  "supportedLocales": ["fr", "en"],
+  "accessNeeds": {
+    "@user": {
+      "required": [
+        {
+          "shapeTreeUri": "https://shapes.activitypods.org/shapetrees/g1/WalletSecret",
+          "accessMode": ["acl:Read", "acl:Write", "acl:Control"]
+        },
+        {
+          "shapeTreeUri": "https://shapes.activitypods.org/shapetrees/as/Profile",
+          "accessMode": ["acl:Read"]
+        },
+        "apods:ReadOutbox",
+        "apods:PostOutbox",
+        "apods:ReadInbox",
+        "apods:UpdateWebId"
+      ]
+    }
+  }
+}
