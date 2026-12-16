@@ -21,7 +21,9 @@ const PayActivityService: ServiceSchema = {
         const result = await matchActivity({ type: 'Offer' }, activity, fetcher);
         if (!result.match) return result;
         let { object } = result.dereferencedActivity;
+        // An embedded object has no context of its own: without it, g1:amount would be taken for an absolute IRI
         if (typeof object === 'string') object = await fetcher(object);
+        else if (object) object = { '@context': result.dereferencedActivity['@context'], ...object };
         if (!object) return { match: false, dereferencedActivity: result.dereferencedActivity };
         object = await compactJson(object, JSON_CONTEXT);
         return {

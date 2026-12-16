@@ -9,8 +9,6 @@ export const JSON_CONTEXT = [
     apods: 'http://activitypods.org/ns/core#',
     interop: 'http://www.w3.org/ns/solid/interop#',
     xsd: 'http://www.w3.org/2001/XMLSchema#',
-    'g1:seed': { '@type': 'xsd:string' },
-    'g1:address': { '@type': 'xsd:string' },
     'g1:amount': { '@type': 'xsd:integer' },
     'vcard:photo': { '@type': '@id' }
   }
