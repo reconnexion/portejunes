@@ -222,7 +222,6 @@ export const PayerPage = () => {
             <InputNumber
               addonAfter="Ğ1"
               min={0}
-              max={maxSendable ?? undefined}
               step={0.01}
               value={amount}
               onChange={setAmount}
